@@ -3,14 +3,15 @@
 ======================================== */
 
 :root {
-  --navy: #17233d;
-  --navy-light: #243453;
-  --blue: #4169e1;
-  --background: #f5f7fb;
-  --surface: #ffffff;
-  --border: #e8ecf3;
-  --text: #202b40;
-  --muted: #7b879b;
+  --navy: #20364f;
+  --navy-light: #304d6c;
+  --blue: #477fbf;
+  --background: #8eafd2;
+  --surface: #EAF2FA;
+  --surface-soft: #F2F7FC;
+  --border: #b8c9da;
+  --text: #26364a;
+  --muted: #60758b;
 }
 
 * {
@@ -113,7 +114,7 @@ textarea {
 
 .brand-subtitle {
   margin-top: 5px;
-  color: #a9b5ca !important;
+  color: #b9c9d9 !important;
   font-size: 11px;
   white-space: nowrap;
 }
@@ -121,7 +122,7 @@ textarea {
 .sidebar-label {
   display: block;
   padding: 0 24px 12px;
-  color: #8492aa !important;
+  color: #9fb3c8 !important;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 1.2px;
@@ -137,7 +138,7 @@ textarea {
   height: 46px;
   margin: 5px 12px;
   border-radius: 9px;
-  color: #c1cada !important;
+  color: #c8d6e4 !important;
   font-size: 13px;
 }
 
@@ -173,7 +174,7 @@ textarea {
   gap: 11px;
   margin: 18px 16px 0;
   padding: 17px 4px 0;
-  border-top: 1px solid #34415a;
+  border-top: 1px solid #3b536d;
 }
 
 .sidebar-user-info {
@@ -226,8 +227,8 @@ textarea {
 
 .dashboard-header .ant-avatar {
   flex-shrink: 0;
-  background: #e7edff;
-  color: #3556bd;
+  background: #e2edf7;
+  color: #356daa;
   font-weight: 600;
 }
 
@@ -274,7 +275,7 @@ textarea {
   width: 43px;
   height: 43px;
   border-radius: 12px;
-  background: #edf1ff;
+  background: #e2edf7;
   color: var(--blue);
   font-size: 21px;
 }
@@ -297,7 +298,7 @@ textarea {
   height: 35px;
   border-color: var(--border);
   border-radius: 8px;
-  background: #ffffff;
+  background: #EAF2FA;
   color: #47546b;
   font-size: 11px;
 }
@@ -322,14 +323,14 @@ textarea {
 
 .assistant-avatar {
   flex-shrink: 0;
-  background: #e9eeff !important;
+  background: #e2edf7 !important;
   color: var(--blue) !important;
 }
 
 .user-avatar {
   flex-shrink: 0;
-  background: #dce8f9 !important;
-  color: #3556a5 !important;
+  background: #d5e4f2 !important;
+  color: #356daa !important;
 }
 
 .message-content {
@@ -356,7 +357,7 @@ textarea {
 }
 
 .assistant-bubble {
-  background: #f5f7fb !important;
+  background: #e2edf7 !important;
   color: #47546b !important;
 }
 
@@ -407,17 +408,17 @@ textarea {
 
 .suggestion-chip {
   padding: 8px 10px;
-  border: 1px solid #dfe6f6;
+  border: 1px solid #c9dcec;
   border-radius: 8px;
-  background: #ffffff;
-  color: #405b9b;
+  background: #EAF2FA;
+  color: #356DAA;
   font-size: 10px;
   cursor: pointer;
   transition: background 0.2s ease;
 }
 
 .suggestion-chip:hover {
-  background: #edf2ff;
+  background: #e2edf7;
 }
 
 /* ========================================
@@ -427,14 +428,14 @@ textarea {
 .composer {
   margin: auto 20px 20px;
   padding: 12px 14px;
-  border: 1px solid #dfe5ef;
+  border: 1px solid #c9dcec;
   border-radius: 12px;
-  background: #ffffff;
+  background: #EAF2FA;
   transition: border-color 0.2s ease;
 }
 
 .composer:focus-within {
-  border-color: #91a9f5;
+  border-color: #8eafd2;
 }
 
 .composer-input.ant-input {
@@ -516,7 +517,7 @@ textarea {
   padding: 16px 13px;
   border: 1px solid var(--border);
   border-radius: 11px;
-  background: #ffffff !important;
+  background: #EAF2FA !important;
 }
 
 .placeholder-icon {
@@ -526,7 +527,7 @@ textarea {
   width: 34px;
   height: 34px;
   border-radius: 9px;
-  background: #edf1ff;
+  background: #e2edf7;
   color: var(--blue);
   font-size: 16px;
 }
@@ -553,7 +554,7 @@ textarea {
   margin-top: 24px;
   padding: 13px;
   border-radius: 10px;
-  background: #f5f7fb !important;
+  background: #e2edf7 !important;
   color: #6e7c95 !important;
   font-size: 11px;
   line-height: 1.7;
