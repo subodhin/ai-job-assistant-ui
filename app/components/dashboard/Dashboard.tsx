@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Avatar,
   Spin,
@@ -19,6 +19,7 @@ import {
   BankOutlined,
   FileTextOutlined,
   MessageOutlined,
+  LogoutOutlined,
   PaperClipOutlined,
   PlusOutlined,
   RobotOutlined,
@@ -68,12 +69,17 @@ type AgentResponse = {
       location?: string;
     };
 
-    results?: JobResult[];
+    results?: JobResult[] | {
+      category?: string;
+      jobs_analysed?: number;
+      salary_jobs_analysed?: number;
+      average_salary?: number | null;
+      top_skills?: [string, number][];
+    };
 
     [key: string]: unknown;
   } | string;
 
-  user_id?: string;
 };
 
 // Sidebar menu
@@ -108,13 +114,67 @@ const initialMessage: Message = {
 
 // Suggested prompts
 
+// const suggestedPrompts = [
+//   "Find global remote AI jobs",
+//   "Analyse my skill gaps",
+//   "Match my profile to a job",
+// ];
+
 const suggestedPrompts = [
   "Find global remote AI jobs",
-  "Analyse my skill gaps",
-  "Match my profile to a job",
+  "Explore current AI engineering job market trends",
 ];
 
 export default function Dashboard() {
+  const [authStatus, setAuthStatus] = useState<"checking" | "guest" | "active">("checking");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Session status unavailable");
+        return response.json();
+      })
+      .then((session: { authenticated?: boolean }) => {
+        if (mounted) setAuthStatus(session.authenticated ? "active" : "guest");
+      })
+      .catch(() => {
+        if (mounted) setAuthStatus("guest");
+      });
+    return () => { mounted = false; };
+  }, []);
+
+  async function handleContinueAsGuest() {
+    setAuthBusy(true);
+    try {
+      const response = await fetch("/api/auth/guest", { method: "POST" });
+      if (!response.ok) throw new Error("Unable to start a guest session. Please try again.");
+      setAuthStatus("active");
+    } catch {
+      setAuthStatus("guest");
+      setAuthError("Unable to start a guest session. Please try again.");
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function handleLogout() {
+    setAuthBusy(true);
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok) throw new Error("Unable to end the session. Please try again.");
+      setAuthStatus("guest");
+      setAuthError("");
+      handleNewChat();
+    } catch {
+      setAuthError("Unable to end the session. Please try again.");
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
   // Chat messages
 
   const [messages, setMessages] = useState<Message[]>([
@@ -165,30 +225,18 @@ export default function Dashboard() {
     setSkillGapData(null);
 
     try {
-      const apiBaseUrl =
-        process.env.NEXT_PUBLIC_API_BASE_URL ??
-        "http://localhost:8000";
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: content }),
+      });
 
-      const response = await fetch(
-        `${apiBaseUrl}/ai-agent-context`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            user_id: "user_001",
-            query: content,
-          }),
-        }
-      );
-
+      if (response.status === 401) {
+        setAuthStatus("guest");
+        throw new Error("Your guest session expired. Continue as a guest to start a new session.");
+      }
       if (!response.ok) {
-        const details = await response.text();
-
-        throw new Error(
-          `API request failed (${response.status}): ${details}`
-        );
+        throw new Error("The assistant could not process your request. Please try again.");
       }
 
       const data: AgentResponse = await response.json();
@@ -200,10 +248,7 @@ export default function Dashboard() {
 
       // Process object responses
 
-      if (
-        agentResponse &&
-        typeof agentResponse === "object"
-      ) {
+      if (agentResponse && typeof agentResponse === "object") {
         // Skill gap analysis
 
         if (
@@ -219,8 +264,47 @@ export default function Dashboard() {
             "I've completed your skill-gap analysis. Here's your assessment and recommended learning roadmap.";
         }
 
-        // Job search
+        // Market insights
+        else if (agentResponse.intent === "market_insights") {
+          const insights = agentResponse.results;
 
+          if (insights && !Array.isArray(insights)) {
+            const topSkills = Array.isArray(insights.top_skills)
+              ? insights.top_skills
+                  .map(([skill, count]) => `${skill} (${count} job postings)`)
+                  .join(", ")
+              : "No skill data available";
+
+            const averageSalary =
+              typeof insights.average_salary === "number" &&
+              insights.average_salary > 0
+                ? insights.average_salary.toLocaleString()
+                : "Salary data unavailable";
+
+            const jobsAnalysed =
+              typeof insights.jobs_analysed === "number"
+                ? insights.jobs_analysed
+                : "N/A";
+
+            assistantContent =
+              `Market insights based on ${jobsAnalysed} job postings:\n\n` +
+              `Top skills: ${topSkills}\n\n` +
+              `Average salary: ${averageSalary}`;
+
+            if (
+              typeof insights.salary_jobs_analysed === "number" &&
+              insights.salary_jobs_analysed === 0
+            ) {
+              assistantContent +=
+                "\n\nSalary data was not available in the analysed postings.";
+            }
+          } else {
+            assistantContent =
+              "Market insights are currently unavailable. Please try again later.";
+          }
+        }
+
+        // Job search
         else {
           const results = Array.isArray(agentResponse.results)
             ? agentResponse.results
@@ -237,27 +321,21 @@ export default function Dashboard() {
               ? filters.skills.join(", ")
               : "Relevant skills";
 
-            const location =
-              filters?.location || "Any location";
+            const location = filters?.location || "Any location";
 
-            setJobSearchSummary(
-              `${title} · ${skills} · ${location}`
-            );
+            setJobSearchSummary(`${title} · ${skills} · ${location}`);
 
-            assistantContent =
-              `I found ${results.length} job listings for your search. Review the details below and open any listing to learn more.`;
+            assistantContent = `I found ${results.length} job listings for your search. Review the details below and open any listing to learn more.`;
+          } else if (typeof agentResponse.message === "string") {
+            assistantContent = agentResponse.message;
           } else {
-            assistantContent = JSON.stringify(
-              agentResponse,
-              null,
-              2
-            );
+            assistantContent =
+              "I couldn't find any matching results. Please try a different query.";
           }
         }
       }
 
       // String responses
-
       else if (typeof agentResponse === "string") {
         assistantContent = agentResponse;
       }
@@ -277,7 +355,7 @@ export default function Dashboard() {
       ]);
 
     } catch (error) {
-      console.error("Failed to call FastAPI:", error);
+      console.error("Failed to call chat service");
 
       const errorMessage: Message = {
         id: crypto.randomUUID(),
@@ -285,7 +363,7 @@ export default function Dashboard() {
         content:
           error instanceof Error
             ? `I couldn't complete your request. ${error.message}`
-            : "I couldn't connect to the backend. Please check that FastAPI is running and CORS is configured.",
+            : "I couldn't connect to the assistant. Please try again shortly.",
         timestamp: new Date(),
       };
 
@@ -318,6 +396,32 @@ export default function Dashboard() {
     setJobResults([]);
     setJobSearchSummary("");
     setSkillGapData(null);
+  }
+
+  if (authStatus === "checking") {
+    return (
+      <main style={{ minHeight: "100vh", display: "grid", placeItems: "center" }}>
+        <Spin size="large" tip="Checking your guest session..." />
+      </main>
+    );
+  }
+
+  if (authStatus === "guest") {
+    return (
+      <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24 }}>
+        <Card style={{ width: "min(100%, 440px)", textAlign: "center" }}>
+          <RobotOutlined style={{ fontSize: 36, color: "#1677ff" }} />
+          <Title level={2}>AI Job Assistant</Title>
+          <Text type="secondary">Continue as a guest to explore jobs, skills, and your next career move.</Text>
+          {authError && <Text type="danger" style={{ display: "block", marginTop: 16 }}>{authError}</Text>}
+          <div style={{ marginTop: 24 }}>
+            <Button type="primary" size="large" loading={authBusy} onClick={handleContinueAsGuest}>
+              Continue as Guest
+            </Button>
+          </div>
+        </Card>
+      </main>
+    );
   }
 
   return (
@@ -404,7 +508,12 @@ export default function Dashboard() {
             </Text>
           </div>
 
-          <Avatar size={42} icon={<UserOutlined />} />
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <Button icon={<LogoutOutlined />} loading={authBusy} onClick={handleLogout}>
+              Log out
+            </Button>
+            <Avatar size={42} icon={<UserOutlined />} />
+          </div>
 
         </Header>
 
