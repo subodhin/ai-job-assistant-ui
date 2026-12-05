@@ -18,7 +18,6 @@ import {
   AudioOutlined,
   BankOutlined,
   FileTextOutlined,
-  MessageOutlined,
   LogoutOutlined,
   PaperClipOutlined,
   PlusOutlined,
@@ -33,6 +32,8 @@ import ChatMessage from "@/app/components/chat/ChatMessage";
 
 import SkillGapResults from "@/app/components/skill-gap/SkillGapResults";
 import type { SkillGapData } from "@/app/components/skill-gap/SkillGapResults";
+import JobDiscovery from "@/app/components/jobs/JobDiscovery";
+import CareerProfile from "@/app/components/profile/CareerProfile";
 
 const { Sider, Header, Content } = Layout;
 const { Title, Text } = Typography;
@@ -86,19 +87,14 @@ type AgentResponse = {
 
 const menuItems = [
   {
-    key: "chat",
-    icon: <MessageOutlined />,
-    label: "Chat Assistant",
+    key: "dashboard",
+    icon: <BankOutlined />,
+    label: "Dashboard",
   },
-  // {
-  //   key: "jobs",
-  //   icon: <BankOutlined />,
-  //   label: "Job Search",
-  // },
   {
-    key: "documents",
+    key: "cv",
     icon: <FileTextOutlined />,
-    label: "Documents",
+    label: "CV & Skills",
   },
 ];
 
@@ -126,6 +122,7 @@ const suggestedPrompts = [
 ];
 
 export default function Dashboard() {
+  const [activeWorkspace, setActiveWorkspace] = useState<"dashboard" | "cv">("dashboard");
   const [authStatus, setAuthStatus] = useState<"checking" | "guest" | "active">("checking");
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState("");
@@ -410,7 +407,7 @@ export default function Dashboard() {
     return (
       <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24 }}>
         <Card style={{ width: "min(100%, 440px)", textAlign: "center" }}>
-          <RobotOutlined style={{ fontSize: 36, color: "#1677ff" }} />
+          <RobotOutlined style={{ fontSize: 36, color: "var(--blue)" }} />
           <Title level={2}>AI Job Assistant</Title>
           <Text type="secondary">Continue as a guest to explore jobs, skills, and your next career move.</Text>
           {authError && <Text type="danger" style={{ display: "block", marginTop: 16 }}>{authError}</Text>}
@@ -454,9 +451,14 @@ export default function Dashboard() {
         <Menu
           theme="dark"
           mode="inline"
-          selectedKeys={["chat"]}
+          selectedKeys={[activeWorkspace]}
           items={menuItems}
           className="sidebar-menu"
+          onClick={({ key }) => {
+            if (key === "dashboard" || key === "cv") {
+              setActiveWorkspace(key);
+            }
+          }}
         />
 
         <div className="sidebar-bottom">
@@ -500,11 +502,13 @@ export default function Dashboard() {
 
           <div>
             <Title level={4} className="welcome-title">
-              Welcome
+              {activeWorkspace === "dashboard" ? "Discover your next role" : "CV & Skills"}
             </Title>
 
             <Text className="welcome-subtitle">
-              Lets take the next step in your career.
+              {activeWorkspace === "dashboard"
+                ? "Search opportunities across connected job providers."
+                : "Manage your career profile and explore your CV."}
             </Text>
           </div>
 
@@ -519,9 +523,28 @@ export default function Dashboard() {
 
         <Content className="dashboard-content">
 
-          <div className="dashboard-grid">
+          <Menu
+            theme="dark"
+            mode="horizontal"
+            selectedKeys={[activeWorkspace]}
+            items={menuItems}
+            className="mobile-workspace-menu"
+            onClick={({ key }) => {
+              if (key === "dashboard" || key === "cv") {
+                setActiveWorkspace(key);
+              }
+            }}
+          />
 
-            {/* Chat panel */}
+          <div className="workspace-grid">
+
+            <main className="primary-workspace">
+              {activeWorkspace === "dashboard" ? <JobDiscovery /> : <CareerProfile />}
+            </main>
+
+            {/* Keep the existing assistant mounted beside discovery. */}
+
+            <aside className="assistant-panel">
 
             <section className="chat-card">
 
@@ -630,7 +653,7 @@ export default function Dashboard() {
                           }}
                           style={{
                             borderRadius: 10,
-                            borderColor: "#e6eaf0",
+                            borderColor: "var(--border)",
                           }}
                         >
 
@@ -850,79 +873,6 @@ export default function Dashboard() {
               </div>
 
             </section>
-
-            {/* Right workspace panel */}
-
-            <aside className="insights-card">
-
-              <div className="insights-header">
-
-                <Title level={5} className="insights-title">
-                  Your Workspace
-                </Title>
-
-                <Text className="insights-subtitle">
-                  Your career tools, all in one place.
-                </Text>
-
-              </div>
-
-              <div className="feature-placeholder">
-
-                <div className="placeholder-icon">
-                  <BankOutlined />
-                </div>
-
-                <Text className="placeholder-title">
-                  Job Recommendations
-                </Text>
-
-                <Text className="placeholder-description">
-                  Relevant opportunities based on your skills and goals.
-                </Text>
-
-              </div>
-
-              <div className="feature-placeholder">
-
-                <div className="placeholder-icon">
-                  <FileTextOutlined />
-                </div>
-
-                <Text className="placeholder-title">
-                  Resume Insights
-                </Text>
-
-                <Text className="placeholder-description">
-                  Review your experience and identify areas to improve.
-                </Text>
-
-              </div>
-
-              <div className="feature-placeholder">
-
-                <div className="placeholder-icon">
-                  <MessageOutlined />
-                </div>
-
-                <Text className="placeholder-title">
-                  Saved Conversations
-                </Text>
-
-                <Text className="placeholder-description">
-                  Return to previous questions and career discussions.
-                </Text>
-
-              </div>
-
-              <div className="workspace-note">
-                <RobotOutlined />
-
-                <Text>
-                  More AI-powered tools will appear here.
-                </Text>
-              </div>
-
             </aside>
 
           </div>

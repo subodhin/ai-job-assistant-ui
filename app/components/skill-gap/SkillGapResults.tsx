@@ -176,7 +176,7 @@ export default function SkillGapResults({ data }: Props) {
 
       <div style={{ marginBottom: 20 }}>
         <Space>
-          <BarChartOutlined style={{ fontSize: 22, color: "#1677ff" }} />
+          <BarChartOutlined style={{ fontSize: 22, color: "var(--blue)" }} />
           <Title level={4} style={{ margin: 0 }}>
             Skill Gap Analysis
           </Title>
@@ -215,7 +215,7 @@ export default function SkillGapResults({ data }: Props) {
 
         <Progress
           percent={overview.skill_coverage}
-          strokeColor="#1677ff"
+          strokeColor="var(--blue)"
           size="default"
         />
 
@@ -232,7 +232,7 @@ export default function SkillGapResults({ data }: Props) {
         style={{ marginTop: 16, borderRadius: 12 }}
       >
         <Space>
-          <CheckCircleOutlined style={{ color: "#16a34a" }} />
+          <CheckCircleOutlined style={{ color: "var(--success)" }} />
           <Title level={5} style={{ margin: 0 }}>
             Your Existing Skills
           </Title>
@@ -275,7 +275,7 @@ export default function SkillGapResults({ data }: Props) {
 
       <div style={{ marginTop: 24 }}>
         <Space style={{ marginBottom: 14 }}>
-          <WarningOutlined style={{ color: "#faad14" }} />
+          <WarningOutlined style={{ color: "var(--warning)" }} />
           <Title level={4} style={{ margin: 0 }}>
             Skills to Develop
           </Title>
@@ -286,7 +286,7 @@ export default function SkillGapResults({ data }: Props) {
             <SkillList
               title="High Priority"
               skills={skill_assessment.high_priority_gaps}
-              color="#ef4444"
+              color="var(--danger)"
             />
           </Col>
 
@@ -294,7 +294,7 @@ export default function SkillGapResults({ data }: Props) {
             <SkillList
               title="Medium Priority"
               skills={skill_assessment.medium_priority_gaps}
-              color="#faad14"
+              color="var(--warning)"
             />
           </Col>
 
@@ -302,7 +302,7 @@ export default function SkillGapResults({ data }: Props) {
             <SkillList
               title="Lower Priority"
               skills={skill_assessment.low_priority_gaps}
-              color="#1677ff"
+              color="var(--blue)"
             />
           </Col>
         </Row>
@@ -315,7 +315,7 @@ export default function SkillGapResults({ data }: Props) {
         style={{ marginTop: 24, borderRadius: 12 }}
       >
         <Space>
-          <BulbOutlined style={{ color: "#1677ff", fontSize: 20 }} />
+          <BulbOutlined style={{ color: "var(--blue)", fontSize: 20 }} />
           <Title level={4} style={{ margin: 0 }}>
             AI Career Recommendations
           </Title>
@@ -374,7 +374,7 @@ export default function SkillGapResults({ data }: Props) {
         style={{ marginTop: 16, borderRadius: 12 }}
       >
         <Space>
-          <BookOutlined style={{ color: "#1677ff", fontSize: 20 }} />
+          <BookOutlined style={{ color: "var(--blue)", fontSize: 20 }} />
           <Title level={4} style={{ margin: 0 }}>
             Your Learning Roadmap
           </Title>
@@ -412,7 +412,7 @@ export default function SkillGapResults({ data }: Props) {
           style={{ marginTop: 16, borderRadius: 12 }}
         >
           <Space>
-            <RocketOutlined style={{ color: "#1677ff", fontSize: 20 }} />
+            <RocketOutlined style={{ color: "var(--blue)", fontSize: 20 }} />
             <Title level={4} style={{ margin: 0 }}>
               Recommended Project
             </Title>
@@ -465,7 +465,7 @@ export default function SkillGapResults({ data }: Props) {
         style={{
           marginTop: 16,
           borderRadius: 12,
-          background: "#fffbe6",
+          background: "var(--surface-warning)",
         }}
       >
         <Text strong>Analysis limitations</Text>
